@@ -91,10 +91,10 @@ body[data-theme="paper"] #toast {
   gap: 4px;
   padding: 6px;
   border-radius: 999px;
-  background: rgba(16, 16, 18, 0.72);
+  background: rgba(12, 12, 14, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
   z-index: 20;
   transition: opacity 0.35s ease, transform 0.25s ease;
@@ -142,10 +142,43 @@ body[data-theme="paper"] #toolbar {
 .tb-collapse { padding: 8px 9px; }
 .tb-collapse svg { transition: transform 0.2s ease; }
 
+.tb-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e5e5e5;
+  font: 11px/1 ui-monospace, Menlo, monospace;
+  white-space: nowrap;
+}
+.tb-control .tb-label { opacity: 0.75; }
+#tb-density {
+  width: 64px;
+  accent-color: #ffffff;
+  cursor: pointer;
+}
+#tb-glyph {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  outline: none;
+}
+#tb-glyph option {
+  background: #141416;
+  color: #eee;
+}
+
 body[data-theme="paper"] .tb-btn { color: #1c1c1c; }
 body[data-theme="paper"] .tb-btn:hover { background: rgba(0, 0, 0, 0.08); }
 body[data-theme="paper"] .tb-btn.tb-primary { background: rgba(0, 0, 0, 0.1); color: #000; }
 body[data-theme="paper"] .tb-btn.tb-primary:hover { background: #111; color: #fff; }
+body[data-theme="paper"] .tb-control { background: rgba(0, 0, 0, 0.06); color: #1c1c1c; }
+body[data-theme="paper"] #tb-density { accent-color: #111; }
+body[data-theme="paper"] #tb-glyph option { background: #f5f5f5; color: #111; }
 
 @media (max-width: 560px) {
   #welcome { padding: 20px; font-size: 14px; }
@@ -153,6 +186,9 @@ body[data-theme="paper"] .tb-btn.tb-primary:hover { background: #111; color: #ff
   #toast { font-size: 12px; padding: 10px 14px; }
   .tb-btn { padding: 10px 12px; min-height: 40px; }
   .tb-btn span { display: none; }
+  .tb-control { padding: 6px 8px; min-height: 40px; }
+  .tb-control .tb-label { display: none; }
+  #tb-density { width: 52px; }
   .modal { padding: 10px; align-items: flex-end; }
   .modal-card {
     padding: 16px;

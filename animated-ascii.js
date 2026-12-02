@@ -13,18 +13,24 @@
 
   // Self-contained engine so it can also be serialized into standalone Live Wallpaper HTML exports.
   function runPortraitEngine(canvas, opts = {}) {
-    const RAMP = "  .:-~=+*?!7%8@0";
+    const RAMPS = {
+      ascii: " .:-~=+*?!7%8@0",
+      gothic: " ·⁚⁖𝔞𝔠𝔢𝔫𝔬𝔯𝔰𝔪𝔴𝔐𝔚",
+      runes: " ·ᛁ᛬ᚲᛇᚹᛉᛗᛟᛞ",
+      cyberpunk: " ･ｰﾆｺﾃﾓｶﾎﾊｷﾐﾑ",
+    };
     const BG_RAMP = " .,:;~-";
     const SCRAMBLE = "!<>-_\\/[]{}=+*^?#%@$&01";
     const FONT = "'Courier New', ui-monospace, Menlo, monospace";
     const CHAR_ASPECT = 0.6;
-    const CHAR_SIZE = 9.5;
     const REVEAL_SECONDS = 3.4;
     const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const ctx = canvas.getContext("2d");
     let settings = opts.settings || {};
     let theme = opts.theme || "dark";
+    let charSize = opts.charSize || 5.5;
+    let glyphStyle = RAMPS[opts.glyphStyle] ? opts.glyphStyle : "ascii";
     let image = null;
     let currentSrc = opts.src || "";
     let cells = [];
@@ -90,7 +96,7 @@
 
       const imgAspect = image.width / image.height;
       const portraitH = W >= H ? stage.h * (imgAspect > 1 ? 1.0 : 1.1) : Math.min(stage.h * 0.9, (stage.w * 0.96) / imgAspect);
-      rows = clamp(Math.round(portraitH / CHAR_SIZE), 40, 130);
+      rows = clamp(Math.round(portraitH / charSize), 40, 260);
       cols = Math.round((rows * imgAspect) / CHAR_ASPECT);
       cellH = portraitH / rows; cellW = cellH * CHAR_ASPECT;
       offsetX = (stage.w - cols * cellW) / 2;
@@ -287,12 +293,13 @@
 
     function applyTheme() {
       document.body.dataset.theme = theme;
+      const ramp = RAMPS[glyphStyle] || RAMPS.ascii;
       for (const cell of cells) {
         const { lum, R, G, B } = cell;
         const n = clamp(((theme === "dark" ? lum : 1 - lum) - 0.04) / 0.92, 0, 1);
         const ink = (0.2 + 0.8 * Math.pow(n, 0.85)) * (0.45 + 0.55 * cell.fade);
         cell.ink = ink;
-        cell.ch = cell.wisp || RAMP[clamp(Math.round(ink * (RAMP.length - 1)), 0, RAMP.length - 1)];
+        cell.ch = cell.wisp || ramp[clamp(Math.round(ink * (ramp.length - 1)), 0, ramp.length - 1)];
 
         const grey = (R + G + B) / 3, sat = 1.35;
         let r = grey + (R - grey) * sat, g = grey + (G - grey) * sat, b = grey + (B - grey) * sat;
@@ -344,6 +351,7 @@
 
     function drawBackdrop(tCtx, W, H, b, t, motion, dark) {
       tCtx.font = `${b.h * 0.95}px ${FONT}`;
+      tCtx.textAlign = "left";
       tCtx.textBaseline = "top";
       tCtx.fillStyle = dark ? "rgb(200,200,200)" : "rgb(90,90,90)";
       const tm = t * motion;
@@ -501,8 +509,9 @@
       }).filter((rp) => rp.age >= 0 && rp.age <= 2.5);
 
       tCtx.font = `bold ${cH * 1.1}px ${FONT}`;
+      tCtx.textAlign = "center";
       tCtx.textBaseline = "top";
-      let lastStyle = "";
+      let lastColor = "", lastAlpha = -1;
       const glowing = [];
 
       for (const cell of cells) {
@@ -514,7 +523,7 @@
           ch = SCRAMBLE[(Math.floor(t * 30 + cell.seed * 100)) % SCRAMBLE.length];
         }
 
-        let x = oX + cell.c * cW;
+        let x = oX + (cell.c + 0.5) * cW;
         let y = oY + cell.r * cH;
         let glow = 0;
 
@@ -575,9 +584,8 @@
         if (p >= 1 && hash(cell.c, cell.r, Math.floor(t * 4)) > 0.996) glow = Math.max(glow, 0.6);
 
         if (ch === " ") continue;
-        if (color + alpha !== lastStyle) {
-          tCtx.fillStyle = color; tCtx.globalAlpha = alpha; lastStyle = color + alpha;
-        }
+        if (color !== lastColor) { tCtx.fillStyle = color; lastColor = color; }
+        if (alpha !== lastAlpha) { tCtx.globalAlpha = alpha; lastAlpha = alpha; }
         tCtx.fillText(ch, x, y);
         if (glow > 0.03) glowing.push(ch, x, y, glow * cell.fade);
       }
@@ -704,6 +712,10 @@
       rebuild: (newSettings) => { if (newSettings) settings = newSettings; build(); },
       setTheme: (nextTheme) => { theme = nextTheme; applyTheme(); },
       getTheme: () => theme,
+      setCharSize: (nextSize) => { charSize = clamp(Number(nextSize) || 5.5, 4, 12); build(); },
+      getCharSize: () => charSize,
+      setGlyphStyle: (style) => { if (RAMPS[style]) { glyphStyle = style; applyTheme(); } },
+      getGlyphStyle: () => glyphStyle,
       replay: () => { startTime = performance.now(); },
       toggleDebug: () => { debug = !debug; },
       setCalibPaused: (v) => { pausedForCalib = v; if (v) startTime = performance.now() - 60000; },
@@ -738,6 +750,8 @@
     src: window.PORTRAIT_SRC || "",
     settings: window.PORTRAIT_SETTINGS || {},
     theme: localStorage.getItem("ascii-theme") || "dark",
+    charSize: Number(localStorage.getItem("ascii-density")) || 5.5,
+    glyphStyle: localStorage.getItem("ascii-glyph") || "ascii",
     standalone: false,
     onLoad: () => {
       if (welcome) welcome.hidden = true;
@@ -823,6 +837,39 @@
   document.getElementById("tb-theme").addEventListener("click", toggleTheme);
   document.getElementById("tb-replay").addEventListener("click", () => engine.replay());
   document.getElementById("tb-export").addEventListener("click", openExportModal);
+
+  const densitySlider = document.getElementById("tb-density");
+  const glyphSelect = document.getElementById("tb-glyph");
+  const GLYPH_ORDER = ["ascii", "gothic", "runes", "cyberpunk"];
+  if (densitySlider) {
+    densitySlider.value = String(engine.getCharSize());
+    let densityTimer;
+    densitySlider.addEventListener("input", () => {
+      const val = Number(densitySlider.value);
+      localStorage.setItem("ascii-density", String(val));
+      clearTimeout(densityTimer);
+      densityTimer = setTimeout(() => engine.setCharSize(val), 25);
+      wakeToolbar();
+    });
+  }
+  function setGlyph(style) {
+    engine.setGlyphStyle(style);
+    localStorage.setItem("ascii-glyph", style);
+    if (glyphSelect) glyphSelect.value = style;
+  }
+  if (glyphSelect) {
+    glyphSelect.value = engine.getGlyphStyle();
+    glyphSelect.addEventListener("change", () => {
+      setGlyph(glyphSelect.value);
+      wakeToolbar();
+    });
+  }
+  function cycleGlyph() {
+    const idx = GLYPH_ORDER.indexOf(engine.getGlyphStyle());
+    const next = GLYPH_ORDER[(idx + 1) % GLYPH_ORDER.length];
+    setGlyph(next);
+  }
+
   window.addEventListener("pointerdown", wakeToolbar);
   window.addEventListener("pointermove", wakeToolbar);
 
@@ -1011,6 +1058,8 @@
       src: dataUrl,
       settings: m.settings,
       theme: themeNow,
+      charSize: engine.getCharSize(),
+      glyphStyle: engine.getGlyphStyle(),
       standalone: true,
     });
 
@@ -1049,6 +1098,7 @@
     }
     if (!exportModal.hidden) return;
     if (k === "t") toggleTheme();
+    if (k === "g") cycleGlyph();
     if (k === "e") openExportModal();
     if (k === "s") {
       const m = engine.getMetrics();
