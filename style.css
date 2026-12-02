@@ -2,6 +2,7 @@
 
 html, body {
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
   background: #050506;
   touch-action: none;
@@ -51,7 +52,7 @@ body[data-theme="paper"] .button:hover { background: #1a1a1a; color: #fff; }
 #toast {
   position: fixed;
   left: 50%;
-  bottom: 84px;
+  bottom: calc(80px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   max-width: min(640px, 92vw);
   padding: 12px 18px;
@@ -83,7 +84,7 @@ body[data-theme="paper"] #toast {
 #toolbar {
   position: fixed;
   left: 50%;
-  bottom: 18px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   display: flex;
   align-items: center;
@@ -147,8 +148,21 @@ body[data-theme="paper"] .tb-btn.tb-primary { background: rgba(0, 0, 0, 0.1); co
 body[data-theme="paper"] .tb-btn.tb-primary:hover { background: #111; color: #fff; }
 
 @media (max-width: 560px) {
-  .tb-btn { padding: 9px 10px; }
+  #welcome { padding: 20px; font-size: 14px; }
+  .button { padding: 12px 24px; min-height: 44px; }
+  #toast { font-size: 12px; padding: 10px 14px; }
+  .tb-btn { padding: 10px 12px; min-height: 40px; }
   .tb-btn span { display: none; }
+  .modal { padding: 10px; align-items: flex-end; }
+  .modal-card {
+    padding: 16px;
+    max-height: 85dvh;
+    border-radius: 16px 16px 12px 12px;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+  .pill { padding: 8px 12px; min-height: 36px; }
+  .action-btn { min-height: 42px; }
 }
 
 /* ---------- Export Modal ---------- */
