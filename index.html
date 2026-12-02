@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <title>Animated ASCII Portrait</title>
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -19,6 +19,101 @@
   </div>
 
   <div id="toast" hidden></div>
+
+  <!-- Collapsible Floating Toolbar -->
+  <nav id="toolbar" aria-label="Portrait controls" hidden>
+    <button type="button" id="tb-toggle" class="tb-btn tb-collapse" title="Collapse / Expand toolbar" aria-label="Toggle toolbar">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div id="tb-items">
+      <button type="button" id="tb-load" class="tb-btn" title="Load Photo">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <span>Photo</span>
+      </button>
+      <button type="button" id="tb-calib" class="tb-btn" title="Calibrate Eyes &amp; Chin (C)">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/></svg>
+        <span>Calibrate</span>
+      </button>
+      <button type="button" id="tb-theme" class="tb-btn" title="Toggle Dark / Paper Theme (T)">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <span>Theme</span>
+      </button>
+      <button type="button" id="tb-replay" class="tb-btn" title="Replay Reveal (R)">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        <span>Replay</span>
+      </button>
+      <button type="button" id="tb-export" class="tb-btn tb-primary" title="Export Image, Video, or Live Wallpaper (E)">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Export</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Export Modal -->
+  <div id="export-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="export-title">
+    <div class="modal-backdrop" data-close-export></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="export-title">Export Portrait</h2>
+        <button type="button" id="export-close" class="icon-btn" aria-label="Close export menu">&times;</button>
+      </div>
+
+      <div class="modal-section">
+        <label class="section-label">Aspect Ratio</label>
+        <div class="pill-group" id="aspect-group">
+          <button type="button" class="pill active" data-aspect="original">Original</button>
+          <button type="button" class="pill" data-aspect="1:1">1:1</button>
+          <button type="button" class="pill" data-aspect="9:16">9:16</button>
+          <button type="button" class="pill" data-aspect="16:9">16:9</button>
+          <button type="button" class="pill" data-aspect="4:5">4:5</button>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <label class="section-label">High-Res Image</label>
+        <div class="row-actions">
+          <div class="pill-group" id="img-format-group">
+            <button type="button" class="pill active" data-format="png">PNG</button>
+            <button type="button" class="pill" data-format="jpeg">JPEG</button>
+          </div>
+          <button type="button" id="btn-export-img" class="action-btn">Download Image</button>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <label class="section-label">Animated Video</label>
+        <div class="row-actions">
+          <div class="pill-group" id="vid-duration-group">
+            <button type="button" class="pill active" data-duration="5">5s</button>
+            <button type="button" class="pill" data-duration="10">10s</button>
+            <button type="button" class="pill" data-duration="15">15s</button>
+          </div>
+          <div class="pill-group" id="vid-format-group">
+            <button type="button" class="pill active" data-vidformat="webm">WebM</button>
+            <button type="button" class="pill" data-vidformat="mp4">MP4</button>
+          </div>
+        </div>
+        <div class="checkbox-row">
+          <label><input type="checkbox" id="vid-reveal" /> Include opening reveal</label>
+          <label><input type="checkbox" id="vid-ripples" checked /> Auto ripples</label>
+        </div>
+        <div id="vid-progress-wrap" hidden>
+          <div class="progress-track"><div id="vid-progress-bar"></div></div>
+          <div class="progress-meta">
+            <span id="vid-progress-text">Recording… 0%</span>
+            <button type="button" id="btn-cancel-vid" class="link-btn">Cancel</button>
+          </div>
+        </div>
+        <button type="button" id="btn-export-vid" class="action-btn full-width">Record &amp; Download Video</button>
+      </div>
+
+      <div class="modal-section">
+        <label class="section-label">Mobile &amp; Desktop Wallpaper</label>
+        <button type="button" id="btn-export-html" class="action-btn secondary full-width">Export Interactive Live Wallpaper (.html)</button>
+        <p class="hint">Self-contained offline file with touch &amp; tilt support, zero UI.</p>
+      </div>
+    </div>
+  </div>
 
   <script src="portrait.js"></script>
   <!-- Your own photo + settings (created by tools/embed-photo.js, never committed) -->
